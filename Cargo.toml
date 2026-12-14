@@ -1,0 +1,65 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+base64 = "0.23"
+chardetng = "0.1"
+encoding_rs = "0.8"
+getrandom = "0.4"
+open = "5"
+# フォルダを選ぶダイアログ（バックアップの保存先）。Windows では追加の機能は要らない。
+rfd = { version = "0.18", default-features = false }
+# フォルダを選ぶダイアログに、親ウィンドウをスレッドをまたいで渡す。
+raw-window-handle = "0.6"
+# CSV / TSV を Microsoft 365 で編集するための xlsx との変換（書くのは rust_xlsxwriter、読むのは zip + quick-xml）。
+quick-xml = "0.41"
+rust_xlsxwriter = "0.106"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+reqwest = { version = "0.13", features = ["json", "form", "query"] }
+# glow は wgpu より起動が速く、exe も小さい。
+# 画面の文言の翻訳（crates/i18n）。
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "glow", "system_fonts"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+url = "2"
+winresource = "0.1"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Security_Credentials",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_Pipes",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+cloudedit-core = { path = "crates/core" }
+cloudedit-i18n = { path = "crates/i18n" }
+cloudedit-oauth = { path = "crates/oauth" }
+cloudedit-platform-windows = { path = "crates/platform-windows" }
+cloudedit-provider-google = { path = "crates/provider-google" }
+cloudedit-provider-microsoft = { path = "crates/provider-microsoft" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

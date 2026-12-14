@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX パッケージの manifest のひな形。scripts/build-msix.ps1 が二重の波括弧で囲んだ名前を埋めて使う。
+
+  - 関連付け（「プログラムから開く」の候補）は、自己インストール版の install.rs の FILE_TYPES と
+    同じく種類ごとに分ける。Name は ProgID（CloudEdit.Spreadsheet など）の後ろを小文字にしたもの。
+    拡張子の対応はテスト（install.rs）で確かめている
+  - サービスを選ぶ右クリックの項目（uap3:Verb）は、Windows の仕様で CloudEdit を既定のアプリにした
+    ファイルにだけ出る。Microsoft 365 を使わないビルドでは VERBS を空にする
+  - 画面に出る文字は ms-resource: で crates/i18n/locales/*.ftl の文言を指す（build-msix.ps1 が
+    resources.pri に入れる）。RESOURCES には .ftl のある言語を並べる
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap2="http://schemas.microsoft.com/appx/manifest/uap/windows10/2"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap2 uap3 rescap">
+
+  <Identity
+    Name="{{IDENTITY_NAME}}"
+    Publisher="{{PUBLISHER}}"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>CloudEdit</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>assets\StoreLogo.png</Logo>
+    <Description>ms-resource:msix-description</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    {{RESOURCES}}
+  </Resources>
+
+  <Applications>
+    <Application Id="CloudEdit" Executable="cloudedit.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="CloudEdit"
+        Description="ms-resource:msix-short-description"
+        BackgroundColor="transparent"
+        Square150x150Logo="assets\Square150x150Logo.png"
+        Square44x44Logo="assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="document" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>ms-resource:file-type-document</uap:DisplayName>
+            <uap:Logo>assets\file-document.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.docx</uap:FileType>
+              <uap:FileType>.doc</uap:FileType>
+              <uap:FileType>.odt</uap:FileType>
+            </uap:SupportedFileTypes>
+            {{VERBS}}
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="spreadsheet" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>ms-resource:file-type-spreadsheet</uap:DisplayName>
+            <uap:Logo>assets\file-spreadsheet.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.xlsx</uap:FileType>
+              <uap:FileType>.xlsm</uap:FileType>
+              <uap:FileType>.xls</uap:FileType>
+              <uap:FileType>.ods</uap:FileType>
+            </uap:SupportedFileTypes>
+            {{VERBS}}
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="presentation" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>ms-resource:file-type-presentation</uap:DisplayName>
+            <uap:Logo>assets\file-presentation.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.pptx</uap:FileType>
+              <uap:FileType>.ppt</uap:FileType>
+              <uap:FileType>.odp</uap:FileType>
+            </uap:SupportedFileTypes>
+            {{VERBS}}
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="csv" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>ms-resource:file-type-csv</uap:DisplayName>
+            <uap:Logo>assets\file-csv.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.csv</uap:FileType>
+            </uap:SupportedFileTypes>
+            {{VERBS}}
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="tsv" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>ms-resource:file-type-tsv</uap:DisplayName>
+            <uap:Logo>assets\file-tsv.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.tsv</uap:FileType>
+            </uap:SupportedFileTypes>
+            {{VERBS}}
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

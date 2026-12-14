@@ -1,0 +1,18 @@
+[package]
+name = "cloudedit-oauth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cloudedit-core.workspace = true
+anyhow.workspace = true
+cloudedit-i18n.workspace = true
+base64.workspace = true
+getrandom.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+url.workspace = true

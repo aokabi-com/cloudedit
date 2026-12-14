@@ -1,0 +1,27 @@
+[package]
+name = "cloudedit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+cloudedit-i18n.workspace = true
+open.workspace = true
+eframe.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+cloudedit-core.workspace = true
+cloudedit-oauth.workspace = true
+cloudedit-provider-google.workspace = true
+cloudedit-provider-microsoft.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+cloudedit-platform-windows.workspace = true
+rfd.workspace = true
+raw-window-handle.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+winresource.workspace = true
