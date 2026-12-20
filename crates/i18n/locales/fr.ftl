@@ -104,7 +104,6 @@ google-sheets-check-failed = Impossible de vérifier le nombre de feuilles (assu
 ## Microsoft 365
 
 microsoft-lock-check-failed = Impossible de vérifier si le fichier est ouvert dans l’éditeur
-microsoft-rename-back-failed = Impossible de rétablir le nom du fichier modifié pour la vérification
 microsoft-not-converted = Le fichier n’a pas encore été converti ; il n’y a donc rien à enregistrer. Dans le navigateur, passez en mode édition et choisissez de convertir le fichier lorsque cela vous est proposé. Si vous ne souhaitez pas le modifier, cliquez sur « Abandonner ».
 microsoft-multiple-copies = Le fichier a été converti { $count } fois. Seule la copie modifiée en dernier, « { $name } », est enregistrée.
 microsoft-graph-error = Erreur Microsoft Graph ({ $status }) : { $body }
@@ -279,7 +278,7 @@ status-login = Connectez-vous à votre { $account }…
 status-choose-service = Avec quel service voulez-vous modifier ?
 detail-choose-service = Le service choisi devient le service par défaut (modifiable plus tard dans les paramètres)
 status-editing = Ouvert dans le navigateur (nom : rouvrir)
-hint-close-tab = Quand vous avez terminé, vérifiez que l’éditeur affiche « Enregistré », fermez l’onglet du navigateur, puis cliquez sur « Terminer et enregistrer »
+hint-close-tab = Quand vous avez terminé, vérifiez que l’éditeur affiche « Enregistré », puis fermez l’onglet du navigateur. CloudEdit vérifie alors s’il y a des modifications
 status-confirm-discard = Abandonner ? Le fichier d’origine restera inchangé
 status-discarding = Abandon…
 status-checking = Recherche de modifications…
@@ -299,6 +298,7 @@ status-unchanged = Aucune modification
 status-discarded = Modifications abandonnées
 status-open-failed = Échec de l’ouverture
 notice-resumed = Ce fichier était en cours de modification à la dernière fermeture de CloudEdit. Enregistrez-le ou abandonnez les modifications.
+notice-tab-closed = L’onglet du navigateur a été fermé. Enregistrez ou abandonnez les modifications.
 cleanup-deferred = Le fichier temporaire dans le cloud sera supprimé au prochain démarrage de CloudEdit
 cleanup-failed = Impossible de supprimer le fichier temporaire dans le cloud. Supprimez-le vous-même si nécessaire : { $error }
 cleanup-defer-failed = { $error } (impossible également de programmer sa suppression au prochain démarrage : { $reason })

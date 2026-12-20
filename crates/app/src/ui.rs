@@ -87,7 +87,8 @@ impl UiHandle {
         std::mem::take(&mut self.state.lock().unwrap().open_accounts)
     }
 
-    /// 別のインスタンスからファイルを受け取ったときに、ウィンドウを前に出す。
+    /// ウィンドウを前に出す（別のインスタンスからファイルを受け取ったときや、タブが閉じられて
+    /// 保存か破棄を選んでもらうとき）。
     pub fn bring_to_front(&self) {
         self.ctx
             .send_viewport_cmd(ViewportCommand::Minimized(false));

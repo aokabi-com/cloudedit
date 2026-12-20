@@ -32,7 +32,7 @@ const APP_FOLDER: &str = "https://graph.microsoft.com/v1.0/me/drive/special/appr
 const SIMPLE_UPLOAD_LIMIT: usize = 4 * 1024 * 1024;
 /// アップロードセッションで 1 回に送る大きさ（320 KiB の倍数にする決まり）。
 const CHUNK_SIZE: usize = 320 * 1024 * 32;
-/// エディタで開かれているか確かめるときに、一時的にファイル名に付ける文字。
+/// 1.0.0 が開いているかの確認に使っていた名前の末尾（今は使わない。残ったものを読むためだけにある）。
 const LOCK_CHECK_SUFFIX: &str = ".cloudedit-check";
 const ITEM_FIELDS: &str = "id,name,webUrl,cTag";
 
@@ -305,7 +305,7 @@ impl OneDrive {
 /// フォルダの中のファイルから、元の形式ではないもの（変換されたコピー）を新しい順に選ぶ。
 fn pick_converted(mut children: Vec<Child>, profile: &dyn FormatProfile) -> Vec<DriveItem> {
     children.retain_mut(|child| {
-        // 開いているかの確認の途中で終了すると、確認用の名前のまま残る。
+        // 1.0.0 は名前を変えて開いているかを確かめていたので、その途中で終了すると確認用の名前のまま残る。
         if let Some(name) = child.item.name.strip_suffix(LOCK_CHECK_SUFFIX) {
             child.item.name = name.to_owned();
         }
@@ -418,29 +418,26 @@ impl CloudProvider for OneDrive {
 
     /// Office for the web は、開いている間ファイルをロックし、編集を約 35 秒遅れてファイルに反映する
     /// （エディタの「保存済み」はファイルへの反映を意味しない）。タブを閉じると内容が確定し、
-    /// ロックも外れる。ロックを直接調べる API はないので、ロック中は拒否される名前の変更を試し、
-    /// 成功したらすぐ元に戻す（同じ名前への変更はロックを確かめないので使えない）。
+    /// ロックも外れる。ロックを直接調べる API はないので、ロック中は拒否される説明（description）の
+    /// 変更を試す。説明を変えても cTag は変わらず、名前を変えないので開いている途中のエディタも
+    /// 妨げない（名前の変更で確かめると、読み込み中のエディタが「File Not Found」になった）。
+    /// `If-Match` で何も変えずに確かめる方法は、ロックより先に 412 になるので使えない。
     async fn is_open_in_editor(&self, doc: &RemoteDoc) -> Result<bool> {
         let token = self.auth.access_token().await?;
-        let rename = |name: String| {
-            self.http
-                .patch(format!("{GRAPH}/me/drive/items/{}", doc.id))
-                .query(&[("$select", "id")])
-                .bearer_auth(&token)
-                .json(&json!({ "name": name }))
-                .send()
-        };
-        let resp = rename(format!("{}{LOCK_CHECK_SUFFIX}", doc.name)).await?;
+        let resp = self
+            .http
+            .patch(format!("{GRAPH}/me/drive/items/{}", doc.id))
+            .query(&[("$select", "id")])
+            .bearer_auth(&token)
+            .json(&json!({ "description": "" }))
+            .send()
+            .await?;
         if resp.status() == reqwest::StatusCode::LOCKED {
             return Ok(true);
         }
         check(resp)
             .await
             .context(err!("microsoft-lock-check-failed"))?;
-        let resp = rename(doc.name.clone()).await?;
-        check(resp)
-            .await
-            .context(err!("microsoft-rename-back-failed"))?;
         Ok(false)
     }
 

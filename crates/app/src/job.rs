@@ -5,13 +5,13 @@ use std::{
     fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, SystemTime},
 };
 
 use anyhow::{Context, Result, bail};
 use cloudedit_core::{
     file::{self, LocalFile, file_name},
-    format::{self, FormatProfile},
+    format::{self, Family, FormatProfile},
     provider::{CloudProvider, Locked, ProviderId, RemoteDoc},
     session::{Session, SessionStore},
     writeback::{self, Backups},
@@ -32,6 +32,15 @@ use crate::{
 const DONE_DISPLAY: Duration = Duration::from_millis(1500);
 /// エディタが閉じられるのを待つときに確かめる間隔。
 const EDITOR_POLL: Duration = Duration::from_secs(2);
+/// 編集中に、エディタ（ブラウザのタブ）が閉じられたかを確かめる間隔。
+const TAB_POLL: Duration = Duration::from_secs(3);
+/// 何回続けて閉じていたら、タブが閉じられたとみなすか（一時的な状態で早まらないように）。
+const TAB_CLOSED_CHECKS: u32 = 2;
+/// 前の確認からこれより長く時計が進んでいたら、PC がスリープから戻ったとみなす。
+const TAB_RESUME_GAP: Duration = Duration::from_secs(30);
+/// スリープから戻ってしばらくは、ロックが外れていてもタブが閉じられたとみなさない。
+/// 戻った直後はブラウザがまだ動き出しておらず、ロックが数秒外れていることがある。
+const TAB_RESUME_GRACE: Duration = Duration::from_secs(60);
 /// エディタで開かれていて削除できないときに、削除をやり直す間隔と、待つ長さ。
 const UNLOCK_POLL: Duration = Duration::from_secs(3);
 const UNLOCK_WAIT: Duration = Duration::from_secs(600);
@@ -550,7 +559,36 @@ impl Job {
                 ],
                 ..self.editing_view()
             });
-            if self.wait(&[Action::Save, Action::Discard]).await == Action::Discard {
+            // エディタを閉じるまで内容が確定しないクラウドでは、タブが閉じられたら変更を確かめる。
+            let action = if self.cloud().saves_lazily() {
+                let cloud = self.cloud.clone().expect("クラウドは最初に決める");
+                tokio::select! {
+                    action = self.wait(&[Action::Save, Action::Discard]) => Some(action),
+                    () = tab_closed(&cloud, &doc, profile) => None,
+                }
+            } else {
+                Some(self.wait(&[Action::Save, Action::Discard]).await)
+            };
+            let Some(action) = action else {
+                match self.check_after_tab_closed(session, profile, &doc).await {
+                    // 変更がなければ、そのまま終える。
+                    Ok(true) => {
+                        let cleanup = self.cleanup(session, &doc, OutcomeKind::Unchanged).await;
+                        break Outcome::Unchanged { cleanup };
+                    }
+                    // 保存は利用者が選んだときだけにする。窓を前に出して知らせる。
+                    Ok(false) => {
+                        notice = Notice {
+                            text: t!("notice-tab-closed"),
+                            kind: DetailKind::Warning,
+                        };
+                        self.jobs.inner.ui.bring_to_front();
+                    }
+                    Err(e) => notice = Notice::error(&e),
+                }
+                continue;
+            };
+            if action == Action::Discard {
                 self.show(View {
                     status: t!("status-confirm-discard"),
                     buttons: vec![
@@ -590,7 +628,7 @@ impl Job {
         let path = &session.local_path;
         self.busy(&t!("status-checking"));
         let doc = &self.cloud().edited_doc(doc, profile).await?;
-        let Some(changed) = self.changed(doc).await? else {
+        let Some(changed) = self.changed(session, profile, doc).await? else {
             return Ok(None);
         };
         if !changed {
@@ -745,13 +783,53 @@ impl Job {
     /// クラウド上で編集されたか。エディタを閉じるまで内容が確定しないクラウドでは、
     /// 閉じられるのを待ってから調べる（開いたまま取得すると、最後の編集が抜けた古い内容になる）。
     /// エディタに戻ることを選んだら `None`。
-    async fn changed(&mut self, doc: &RemoteDoc) -> Result<Option<bool>> {
+    async fn changed(
+        &mut self,
+        session: &Session,
+        profile: &dyn FormatProfile,
+        doc: &RemoteDoc,
+    ) -> Result<Option<bool>> {
         if self.cloud().saves_lazily() && !self.wait_editor_closed(doc).await? {
             return Ok(None);
         }
-        Ok(Some(
-            self.cloud().current_version(doc).await? != doc.version,
-        ))
+        Ok(Some(self.differs(session, profile, doc).await?))
+    }
+
+    /// タブが閉じられたあと、変更がないか確かめる。
+    async fn check_after_tab_closed(
+        &mut self,
+        session: &Session,
+        profile: &dyn FormatProfile,
+        doc: &RemoteDoc,
+    ) -> Result<bool> {
+        self.busy(&t!("status-checking"));
+        let doc = &self.cloud().edited_doc(doc, profile).await?;
+        Ok(!self.differs(session, profile, doc).await?)
+    }
+
+    /// クラウド上の内容が、アップロードしたときと違うか。
+    ///
+    /// Office for the web は、見ただけでもファイルを保存し直すことがある（デスクトップの Office で
+    /// 保存したファイルや、CSV から作った xlsx）。CSV / TSV は元の形式に戻せば比べられるので、
+    /// 版が変わっていても、戻した内容が元のファイルと同じなら変更なしとする。
+    /// 戻せないとき（元の文字コードで表せない文字があるなど）は変更ありとし、保存の処理で知らせる。
+    async fn differs(
+        &self,
+        session: &Session,
+        profile: &dyn FormatProfile,
+        doc: &RemoteDoc,
+    ) -> Result<bool> {
+        if self.cloud().current_version(doc).await? == doc.version {
+            return Ok(false);
+        }
+        if profile.family() != Family::DelimitedText {
+            return Ok(true);
+        }
+        let fetched = self.cloud().fetch(doc, profile).await?;
+        let same = profile
+            .post_fetch(fetched, &session.meta)
+            .is_ok_and(|bytes| file::sha256_hex(&bytes) == session.sha256);
+        Ok(!same)
     }
 
     /// エディタ（ブラウザのタブ）が閉じられるのを待つ。エディタに戻ることを選んだら `false`。
@@ -892,6 +970,52 @@ impl Job {
     fn show(&self, view: View) {
         self.jobs.update(self.id, view);
     }
+}
+
+/// エディタ（ブラウザのタブ）が開かれ、そのあと閉じられるまで待つ。
+/// 開かれたのを確かめられなければ終わらない（ブラウザが開かなかったときや、読み込みの途中で
+/// 終えないように）。確かめられなかったとき（ネットワークの一時的な不調など）は数えない。
+async fn tab_closed(cloud: &Cloud, doc: &RemoteDoc, profile: &dyn FormatProfile) {
+    let mut opened = false;
+    let mut closed = 0;
+    // スリープ中は止まる時計もあるので、壁時計で測る。
+    let mut last = SystemTime::now();
+    let mut quiet_until = last;
+    loop {
+        tokio::time::sleep(TAB_POLL).await;
+        let before = SystemTime::now();
+        if resumed(last, before) {
+            quiet_until = before + TAB_RESUME_GRACE;
+        }
+        // エディタが変換したコピーを編集するときは、コピーができてからそちらを見る。
+        let open = match cloud.edited_doc(doc, profile).await {
+            Ok(edited) => cloud.is_open_in_editor(&edited).await,
+            Err(e) => Err(e),
+        };
+        // 確かめている間に眠ることもある。
+        last = SystemTime::now();
+        if resumed(before, last) {
+            quiet_until = last + TAB_RESUME_GRACE;
+        }
+        match open {
+            Ok(true) => {
+                opened = true;
+                closed = 0;
+            }
+            Ok(false) if opened && last >= quiet_until => {
+                closed += 1;
+                if closed >= TAB_CLOSED_CHECKS {
+                    return;
+                }
+            }
+            _ => closed = 0,
+        }
+    }
+}
+
+/// `from` から `to` までに時計が大きく進んでいたか（PC がスリープから戻ったか）。
+fn resumed(from: SystemTime, to: SystemTime) -> bool {
+    to.duration_since(from).unwrap_or_default() > TAB_POLL + TAB_RESUME_GAP
 }
 
 fn profile_for(path: &Path) -> Result<&'static dyn FormatProfile> {

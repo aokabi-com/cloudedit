@@ -104,7 +104,6 @@ google-sheets-check-failed = Não foi possível verificar o número de planilhas
 ## Microsoft 365
 
 microsoft-lock-check-failed = Não foi possível verificar se o arquivo está aberto no editor
-microsoft-rename-back-failed = Não foi possível restaurar o nome do arquivo que foi alterado para a verificação
 microsoft-not-converted = O arquivo ainda não foi convertido; por isso, não há nada para salvar. No navegador, mude para o modo de edição e escolha converter o arquivo quando solicitado. Se não precisar editá-lo, clique em “Descartar”.
 microsoft-multiple-copies = O arquivo foi convertido { $count } vezes. Somente a cópia alterada mais recentemente, “{ $name }”, é salva.
 microsoft-graph-error = Erro do Microsoft Graph ({ $status }): { $body }
@@ -279,7 +278,7 @@ status-login = Entre na sua { $account }…
 status-choose-service = Com qual serviço você quer editar?
 detail-choose-service = O serviço escolhido passa a ser o padrão (você pode mudá-lo depois em Configurações)
 status-editing = Editando no navegador (clique no nome: reabrir)
-hint-close-tab = Quando terminar, verifique se o editor mostra “Salvo”, feche a guia do navegador e clique em “Concluir e salvar”
+hint-close-tab = Quando terminar, verifique se o editor mostra “Salvo” e feche a guia do navegador. O CloudEdit verificará se há alterações
 status-confirm-discard = Descartar as edições? O original não será alterado
 status-discarding = Descartando…
 status-checking = Verificando alterações…
@@ -299,6 +298,7 @@ status-unchanged = Não houve alterações
 status-discarded = Edições descartadas
 status-open-failed = Não foi possível abrir
 notice-resumed = Você estava editando este arquivo quando o CloudEdit foi fechado. Salve ou descarte as edições.
+notice-tab-closed = A guia do navegador foi fechada. Salve ou descarte as edições.
 cleanup-deferred = O arquivo temporário na nuvem será excluído na próxima vez que você iniciar o CloudEdit
 cleanup-failed = Não foi possível excluir o arquivo temporário na nuvem. Exclua-o manualmente, se necessário: { $error }
 cleanup-defer-failed = { $error } (também não foi possível agendar a exclusão para a próxima inicialização: { $reason })
