@@ -686,10 +686,10 @@ fn file_card(ui: &mut Ui, pal: &Palette, id: i32, view: &View) -> Option<Action>
                 ui.add(Label::new(RichText::new(&view.detail).size(TEXT_SIZE).color(color)).wrap());
             }
 
-            if !view.buttons.is_empty() {
+            for row in button_rows(ui, &view.buttons) {
                 right_aligned_row(ui, BUTTON_HEIGHT, |ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    for (label, a, primary) in view.buttons.iter().rev() {
+                    ui.spacing_mut().item_spacing.x = BUTTON_SPACING;
+                    for (label, a, primary) in row {
                         if button(ui, pal, label, *primary).clicked() {
                             action = Some(*a);
                         }
@@ -756,6 +756,43 @@ fn hover_text(ui: &mut Ui, id: Id, enabled: bool, text: impl FnOnce(bool) -> Ric
 }
 
 const BUTTON_HEIGHT: f32 = 32.0;
+const BUTTON_SPACING: f32 = 6.0;
+
+/// 行のボタンを、右から詰めて行に分ける。1 行に入りきらなければ、はみ出した分を上の行に回す
+/// （訳の長い言語や狭いウィンドウでも、主ボタンは右下に残る）。行は上から順に、各行のボタンは
+/// 右から順に返す（右寄せのレイアウトに足す順）。
+fn button_rows<'a, T>(
+    ui: &Ui,
+    buttons: &'a [(String, T, bool)],
+) -> Vec<Vec<&'a (String, T, bool)>> {
+    let available = ui.available_width();
+    let mut rows: Vec<Vec<&(String, T, bool)>> = Vec::new();
+    let mut used = 0.0;
+    for b in buttons.iter().rev() {
+        let width = button_size(ui, &b.0).x;
+        match rows.last_mut() {
+            Some(row) if used + BUTTON_SPACING + width <= available => {
+                used += BUTTON_SPACING + width;
+                row.push(b);
+            }
+            _ => {
+                used = width;
+                rows.push(vec![b]);
+            }
+        }
+    }
+    rows.reverse();
+    rows
+}
+
+fn button_size(ui: &Ui, label: &str) -> egui::Vec2 {
+    let galley = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        FontId::proportional(TEXT_SIZE),
+        Color32::PLACEHOLDER,
+    );
+    vec2((galley.size().x + 24.0).max(32.0), BUTTON_HEIGHT)
+}
 
 /// Fluent のボタン（Slint の `Button` と同じ寸法: 高さ 32px、左右の余白 12px、角丸 4px）。
 fn button(ui: &mut Ui, pal: &Palette, label: &str, primary: bool) -> Response {
@@ -764,7 +801,7 @@ fn button(ui: &mut Ui, pal: &Palette, label: &str, primary: bool) -> Response {
         FontId::proportional(TEXT_SIZE),
         Color32::PLACEHOLDER,
     );
-    let size = vec2((galley.size().x + 24.0).max(32.0), BUTTON_HEIGHT);
+    let size = button_size(ui, label);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     if ui.is_rect_visible(rect) {
         let pressed = response.is_pointer_button_down_on();

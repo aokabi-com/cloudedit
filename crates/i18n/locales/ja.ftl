@@ -98,7 +98,7 @@ google-api-error = Google API エラー ({ $status }): { $body }
 upload-no-url = アップロード先 URL が返されませんでした
 google-client-missing = OAuth クライアント設定が見つかりません。Google Cloud で作成した「デスクトップアプリ」用クライアントの JSON を { $path } に置いてください（BUILDING.md 参照）
 google-client-not-desktop = { $path } は「デスクトップアプリ」用のクライアント設定ではありません
-multiple-sheets = シートが { $count } 枚あります。ファイルに保存されるのは先頭のシート「{ $first }」だけです
+multiple-sheets = シートが { $count } 枚あります。{ $format } に保存できるのは先頭のシート「{ $first }」だけです。全シートを残すには、同じフォルダに .xlsx の別のファイルとして保存してください（元のファイルはそのまま残ります）
 google-sheets-check-failed = シートの枚数を確認できませんでした（Google Cloud で Sheets API が有効か確認してください）: { $error }
 
 ## Microsoft 365
@@ -305,6 +305,8 @@ button-back = 戻る
 button-confirm-discard = 破棄する
 button-back-to-editor = エディタに戻る
 button-save-anyway = このまま保存
+button-save-as-xlsx = 全シートを .xlsx で保存
+button-save-first-sheet = 先頭のシートを { $format } に保存
 button-cancel = キャンセル
 button-save-as = 別名で保存
 button-overwrite = 上書き

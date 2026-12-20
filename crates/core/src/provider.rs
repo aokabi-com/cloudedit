@@ -92,6 +92,16 @@ pub struct RemoteDoc {
     pub folder: Option<String>,
 }
 
+/// 保存の前に確かめたこと。
+#[derive(Debug, Default)]
+pub struct SaveChecks {
+    /// ユーザーに伝えるべき注意点。空でなければ、保存の前に確認を求める。
+    pub warnings: Vec<String>,
+    /// CSV / TSV で、シートが 2 枚以上ある。全シートを xlsx で別名保存することもできる
+    /// （[`CloudProvider::fetch_workbook`]）。
+    pub multiple_sheets: bool,
+}
+
 /// 形式ごとのアップロード・取得の方法は、プロバイダーが [`FormatProfile::family`] などから決める。
 pub trait CloudProvider {
     /// この形式を編集できるか。
@@ -124,12 +134,22 @@ pub trait CloudProvider {
 
     /// 取得する前にユーザーに伝えるべき注意点
     /// （例: CSV でエクスポートすると先頭のシートしか残らない）。
-    fn fetch_warnings(
+    fn save_checks(
         &self,
         _doc: &RemoteDoc,
         _profile: &dyn FormatProfile,
-    ) -> impl Future<Output = Vec<String>> + Send {
-        async { Vec::new() }
+    ) -> impl Future<Output = SaveChecks> + Send {
+        async { SaveChecks::default() }
+    }
+
+    /// 表計算のファイルを、全シートを含む xlsx で取得する（シートが複数ある CSV / TSV の別名保存）。
+    fn fetch_workbook(
+        &self,
+        _doc: &RemoteDoc,
+        profile: &dyn FormatProfile,
+    ) -> impl Future<Output = Result<Vec<u8>>> + Send {
+        let name = profile.name();
+        async move { anyhow::bail!("fetching {name} as a workbook is not supported") }
     }
 
     /// エディタで開かれていて、編集がまだファイルに反映されていない可能性があるか。

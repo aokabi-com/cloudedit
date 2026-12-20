@@ -98,7 +98,7 @@ google-api-error = Google API 오류({ $status }): { $body }
 upload-no-url = 업로드 URL이 반환되지 않았습니다
 google-client-missing = OAuth 클라이언트 설정을 찾을 수 없습니다. Google Cloud에서 만든 ‘데스크톱 앱’ 클라이언트의 JSON 파일을 다음 위치에 두세요: { $path } (BUILDING.md 참조)
 google-client-not-desktop = ‘데스크톱 앱’용 클라이언트 설정이 아닙니다: { $path }
-multiple-sheets = 시트가 { $count }개 있습니다. 첫 번째 시트 ‘{ $first }’만 파일에 저장됩니다.
+multiple-sheets = 시트가 { $count }개 있습니다. { $format }에는 첫 번째 시트 ‘{ $first }’만 저장할 수 있습니다. 모든 시트를 남기려면 같은 폴더에 새 .xlsx 파일로 저장하세요(원래 파일은 그대로 남습니다).
 google-sheets-check-failed = 시트 수를 확인하지 못했습니다(Google Cloud에서 Sheets API가 사용 설정되어 있는지 확인하세요): { $error }
 
 ## Microsoft 365
@@ -305,6 +305,8 @@ button-back = 뒤로
 button-confirm-discard = 버리기
 button-back-to-editor = 편집기로 돌아가기
 button-save-anyway = 그대로 저장
+button-save-as-xlsx = 모든 시트를 .xlsx로 저장
+button-save-first-sheet = 첫 번째 시트를 { $format }로 저장
 button-cancel = 취소
 button-save-as = 새 파일로 저장
 button-overwrite = 덮어쓰기
