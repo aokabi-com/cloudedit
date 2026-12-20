@@ -104,7 +104,6 @@ google-sheets-check-failed = Die Anzahl der Tabellenblätter konnte nicht geprü
 ## Microsoft 365
 
 microsoft-lock-check-failed = Es konnte nicht geprüft werden, ob die Datei im Editor geöffnet ist
-microsoft-rename-back-failed = Der für die Prüfung geänderte Dateiname konnte nicht wiederhergestellt werden
 microsoft-not-converted = Die Datei wurde noch nicht konvertiert, daher gibt es nichts zu speichern. Wechseln Sie im Browser zur Bearbeitung, und wählen Sie bei der Nachfrage die Konvertierung. Wenn Sie die Datei nicht bearbeiten möchten, klicken Sie auf „Verwerfen“.
 microsoft-multiple-copies = Die Datei wurde { $count }-mal konvertiert. Nur die zuletzt geänderte Kopie, „{ $name }“, wird gespeichert.
 microsoft-graph-error = Microsoft Graph-Fehler ({ $status }): { $body }
@@ -279,7 +278,7 @@ status-login = Im Browser beim { $account } anmelden…
 status-choose-service = Mit welchem Dienst bearbeiten?
 detail-choose-service = Der ausgewählte Dienst wird zum Standard (Sie können ihn später in den Einstellungen ändern)
 status-editing = Im Browser geöffnet (Dateiname: erneut öffnen)
-hint-close-tab = Wenn Sie fertig sind, prüfen Sie, ob der Editor „Gespeichert“ anzeigt, schließen Sie den Browsertab, und klicken Sie auf „Fertig und speichern“
+hint-close-tab = Wenn Sie fertig sind, prüfen Sie, ob der Editor „Gespeichert“ anzeigt, und schließen Sie den Browsertab. CloudEdit prüft dann, ob es Änderungen gibt
 status-confirm-discard = Änderungen verwerfen? Das Original bleibt unverändert
 status-discarding = Wird verworfen…
 status-checking = Änderungen werden geprüft…
@@ -299,6 +298,7 @@ status-unchanged = Es gab keine Änderungen
 status-discarded = Verworfen
 status-open-failed = Öffnen nicht möglich
 notice-resumed = Diese Datei wurde beim letzten Schließen von CloudEdit bearbeitet. Speichern oder verwerfen Sie sie.
+notice-tab-closed = Der Browsertab wurde geschlossen. Speichern oder verwerfen Sie die Änderungen.
 cleanup-deferred = Die temporäre Datei in der Cloud wird beim nächsten Start von CloudEdit gelöscht
 cleanup-failed = Die temporäre Datei in der Cloud konnte nicht gelöscht werden. Löschen Sie sie bei Bedarf selbst: { $error }
 cleanup-defer-failed = { $error } (auch das Löschen beim nächsten Start konnte nicht geplant werden: { $reason })

@@ -104,7 +104,6 @@ google-sheets-check-failed = No se pudo comprobar el número de hojas (asegúrat
 ## Microsoft 365
 
 microsoft-lock-check-failed = No se pudo comprobar si el archivo está abierto en el editor
-microsoft-rename-back-failed = No se pudo restaurar el nombre del archivo que se cambió para la comprobación
 microsoft-not-converted = El archivo aún no se ha convertido, así que no hay nada que guardar. En el navegador, cambia al modo de edición y elige convertir el archivo cuando se te pregunte. Si no necesitas editarlo, haz clic en “Descartar”.
 microsoft-multiple-copies = El archivo se ha convertido { $count } veces. Solo se guarda la copia modificada más recientemente, “{ $name }”.
 microsoft-graph-error = Error de Microsoft Graph ({ $status }): { $body }
@@ -279,7 +278,7 @@ status-login = Inicia sesión en tu { $account }…
 status-choose-service = ¿Con qué servicio quieres editar?
 detail-choose-service = El servicio que elijas será el predeterminado (puedes cambiarlo después en Configuración)
 status-editing = Editando en el navegador (clic en el nombre: reabrir)
-hint-close-tab = Cuando termines, comprueba que el editor muestre “Guardado”, cierra la pestaña del navegador y haz clic en “Finalizar y guardar”
+hint-close-tab = Cuando termines, comprueba que el editor muestre “Guardado” y cierra la pestaña del navegador. CloudEdit comprobará entonces si hay cambios
 status-confirm-discard = ¿Descartar los cambios? El original no se modificará
 status-discarding = Descartando…
 status-checking = Comprobando si hay cambios…
@@ -299,6 +298,7 @@ status-unchanged = No había cambios
 status-discarded = Cambios descartados
 status-open-failed = No se pudo abrir
 notice-resumed = Estabas editando este archivo cuando se cerró CloudEdit. Guárdalo o descarta los cambios.
+notice-tab-closed = Se cerró la pestaña del navegador. Guarda o descarta los cambios.
 cleanup-deferred = El archivo temporal de la nube se eliminará la próxima vez que inicies CloudEdit
 cleanup-failed = No se pudo eliminar el archivo temporal de la nube. Elimínalo manualmente si hace falta: { $error }
 cleanup-defer-failed = { $error } (tampoco se pudo programar su eliminación para el próximo inicio: { $reason })

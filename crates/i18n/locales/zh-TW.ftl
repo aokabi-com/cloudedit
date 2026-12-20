@@ -104,7 +104,6 @@ google-sheets-check-failed = 無法確認工作表數量（請確認已在 Googl
 ## Microsoft 365
 
 microsoft-lock-check-failed = 無法確認檔案是否已在編輯器中開啟
-microsoft-rename-back-failed = 無法還原為了確認而變更的檔案名稱
 microsoft-not-converted = 檔案尚未轉換，因此沒有可儲存的內容。請在瀏覽器中切換到編輯模式，並在出現提示時選擇轉換檔案。如果不需要編輯，請按一下「捨棄」。
 microsoft-multiple-copies = 檔案已轉換 { $count } 次。只會儲存最後變更的複本「{ $name }」。
 microsoft-graph-error = Microsoft Graph 錯誤（{ $status }）：{ $body }
@@ -273,7 +272,7 @@ status-login = 請在瀏覽器中登入您的 { $account }…
 status-choose-service = 要使用哪個服務編輯？
 detail-choose-service = 選擇的服務會成為預設服務（之後可以在「設定」中變更）
 status-editing = 正在瀏覽器中編輯（按一下檔案名稱可重新開啟）
-hint-close-tab = 編輯完成後，請確認編輯器顯示「已儲存」，關閉瀏覽器分頁，然後按一下「完成並儲存」
+hint-close-tab = 編輯完成後，請確認編輯器顯示「已儲存」，然後關閉瀏覽器分頁。關閉後 CloudEdit 會檢查是否有變更
 status-confirm-discard = 要捨棄編輯內容嗎？原始檔案不會變更
 status-discarding = 正在捨棄…
 status-checking = 正在檢查變更…
@@ -293,6 +292,7 @@ status-unchanged = 沒有變更
 status-discarded = 已捨棄
 status-open-failed = 無法開啟
 notice-resumed = 上次關閉 CloudEdit 時正在編輯這個檔案。請儲存或捨棄編輯內容。
+notice-tab-closed = 瀏覽器分頁已關閉。請儲存或捨棄編輯內容。
 cleanup-deferred = 雲端上的暫存檔會在下次啟動 CloudEdit 時刪除
 cleanup-failed = 無法刪除雲端上的暫存檔。如有需要，請自行刪除：{ $error }
 cleanup-defer-failed = { $error }（也無法排定在下次啟動時刪除：{ $reason }）

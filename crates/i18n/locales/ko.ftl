@@ -104,7 +104,6 @@ google-sheets-check-failed = 시트 수를 확인하지 못했습니다(Google C
 ## Microsoft 365
 
 microsoft-lock-check-failed = 파일이 편집기에서 열려 있는지 확인하지 못했습니다
-microsoft-rename-back-failed = 확인을 위해 변경한 파일 이름을 되돌리지 못했습니다
 microsoft-not-converted = 파일이 아직 변환되지 않아 저장할 내용이 없습니다. 브라우저에서 편집으로 전환하고 확인 메시지가 나타나면 변환을 선택하세요. 편집하지 않으려면 ‘버리기’를 클릭하세요.
 microsoft-multiple-copies = 파일이 { $count }번 변환되었습니다. 마지막으로 변경된 ‘{ $name }’만 저장됩니다.
 microsoft-graph-error = Microsoft Graph 오류({ $status }): { $body }
@@ -273,7 +272,7 @@ status-login = 브라우저에서 { $account }에 로그인하세요…
 status-choose-service = 어떤 서비스로 편집하시겠습니까?
 detail-choose-service = 선택한 서비스가 기본값이 됩니다(나중에 설정에서 변경할 수 있습니다)
 status-editing = 브라우저에서 편집 중(파일 이름을 클릭하면 다시 열기)
-hint-close-tab = 편집이 끝나면 편집기에 ‘저장됨’이 표시되는지 확인하고 브라우저 탭을 닫은 후 ‘완료 및 저장’을 클릭하세요
+hint-close-tab = 편집이 끝나면 편집기에 ‘저장됨’이 표시되는지 확인한 후 브라우저 탭을 닫으세요. 탭을 닫으면 CloudEdit이 변경 내용을 확인합니다
 status-confirm-discard = 편집 내용을 버릴까요? 원본은 변경되지 않습니다
 status-discarding = 버리는 중…
 status-checking = 변경 내용 확인 중…
@@ -293,6 +292,7 @@ status-unchanged = 변경 내용이 없습니다
 status-discarded = 편집 내용을 버렸습니다
 status-open-failed = 열지 못했습니다
 notice-resumed = CloudEdit을 마지막으로 닫을 때 편집 중이던 파일입니다. 저장하거나 버리세요.
+notice-tab-closed = 브라우저 탭이 닫혔습니다. 저장하거나 버리세요.
 cleanup-deferred = 클라우드의 임시 파일은 다음에 CloudEdit을 시작할 때 삭제됩니다
 cleanup-failed = 클라우드의 임시 파일을 삭제하지 못했습니다. 필요하면 직접 삭제하세요: { $error }
 cleanup-defer-failed = { $error } (다음에 시작할 때 삭제하도록 예약하지도 못했습니다: { $reason })

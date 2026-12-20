@@ -104,7 +104,6 @@ google-sheets-check-failed = シートの枚数を確認できませんでした
 ## Microsoft 365
 
 microsoft-lock-check-failed = エディタで開かれているかを確認できませんでした
-microsoft-rename-back-failed = 確認のために変えたファイル名を元に戻せませんでした
 microsoft-not-converted = まだ変換されていないため、保存する内容がありません。ブラウザで編集に切り替え、確認が出たら変換を選んでください。編集しない場合は「破棄」を押してください
 microsoft-multiple-copies = ファイルが { $count } 回変換されています。保存されるのは、最後に変更された「{ $name }」だけです
 microsoft-graph-error = Microsoft Graph エラー ({ $status }): { $body }
@@ -273,7 +272,7 @@ status-login = ブラウザで { $account } にログインしてください…
 status-choose-service = どちらのサービスで編集しますか？
 detail-choose-service = 選んだサービスが既定になります（あとで「設定」で変えられます）
 status-editing = ブラウザで編集中（ファイル名をクリックで開き直す）
-hint-close-tab = 編集が終わったら、エディタに「保存済み」と出たのを確かめてからブラウザのタブを閉じ、「完了して保存」を押してください
+hint-close-tab = 編集が終わったら、エディタに「保存済み」と出たのを確かめてからブラウザのタブを閉じてください。閉じると CloudEdit が変更を確かめます
 status-confirm-discard = 編集内容を破棄しますか？元のファイルは変更されません
 status-discarding = 破棄中…
 status-checking = 変更を確認中…
@@ -293,6 +292,7 @@ status-unchanged = 変更はありませんでした
 status-discarded = 破棄しました
 status-open-failed = 開けませんでした
 notice-resumed = 前回の終了時に編集中だったファイルです。保存するか破棄してください
+notice-tab-closed = ブラウザのタブが閉じられました。保存するか破棄してください
 cleanup-deferred = クラウド上の一時ファイルは、次に CloudEdit を起動したときに削除します
 cleanup-failed = クラウド上の一時ファイルを削除できませんでした。必要なら手動で削除してください: { $error }
 cleanup-defer-failed = { $error }（次回の起動時に削除する予約もできませんでした: { $reason }）
