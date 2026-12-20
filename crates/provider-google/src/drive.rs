@@ -2,8 +2,8 @@ use std::{fmt, sync::Arc};
 
 use anyhow::{Context, Result};
 use cloudedit_core::{
-    format::{Family, FormatProfile, Kind},
-    provider::{CloudProvider, RemoteDoc},
+    format::{Family, FormatProfile, Kind, XLSX},
+    provider::{CloudProvider, RemoteDoc, SaveChecks},
     secret::SecretStore,
 };
 use cloudedit_i18n::{err, t};
@@ -229,19 +229,49 @@ impl CloudProvider for GoogleDrive {
         Ok(bytes.to_vec())
     }
 
-    async fn fetch_warnings(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> Vec<String> {
+    async fn save_checks(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> SaveChecks {
         if profile.family() != Family::DelimitedText {
-            return Vec::new();
+            return SaveChecks::default();
         }
         match self.sheet_titles(doc).await {
-            Ok(titles) if titles.len() > 1 => vec![t!(
-                "multiple-sheets",
-                count = titles.len(),
-                first = titles[0].as_str()
-            )],
-            Ok(_) => Vec::new(),
-            Err(e) => vec![t!("google-sheets-check-failed", error = format!("{e:#}"))],
+            Ok(titles) if titles.len() > 1 => SaveChecks {
+                warnings: vec![t!(
+                    "multiple-sheets",
+                    count = titles.len(),
+                    first = titles[0].as_str(),
+                    format = profile.name()
+                )],
+                multiple_sheets: true,
+            },
+            Ok(_) => SaveChecks::default(),
+            Err(e) => SaveChecks {
+                warnings: vec![t!("google-sheets-check-failed", error = format!("{e:#}"))],
+                multiple_sheets: false,
+            },
         }
+    }
+
+    /// CSV / TSV は Google スプレッドシートに変換してあるので、xlsx でエクスポートする
+    /// （エクスポートできる大きさには上限があり、超えると API のエラーになる）。
+    async fn fetch_workbook(
+        &self,
+        doc: &RemoteDoc,
+        _profile: &dyn FormatProfile,
+    ) -> Result<Vec<u8>> {
+        let token = self.auth.access_token().await?;
+        let resp = self
+            .http
+            .get(format!("{API}/files/{}/export", doc.id))
+            .query(&[("mimeType", XLSX.mime_type())])
+            .bearer_auth(token)
+            .send()
+            .await?;
+        let bytes = check(resp)
+            .await
+            .context(err!("download-failed"))?
+            .bytes()
+            .await?;
+        Ok(bytes.to_vec())
     }
 
     async fn current_version(&self, doc: &RemoteDoc) -> Result<String> {

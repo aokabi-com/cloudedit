@@ -144,7 +144,7 @@ google-client-missing = OAuth client settings not found. Put the JSON of a “De
     .code = E2105
 google-client-not-desktop = { $path } isn't a client configuration for a “Desktop app”
     .code = E2106
-multiple-sheets = There are { $count } sheets. Only the first sheet, “{ $first }”, is saved to the file.
+multiple-sheets = There are { $count } sheets. { $format } can hold only the first sheet, “{ $first }”. To keep all sheets, save them as a new .xlsx file in the same folder (the original file stays as it is).
 google-sheets-check-failed = Couldn't check the number of sheets (make sure the Sheets API is enabled in Google Cloud): { $error }
 
 ## Microsoft 365
@@ -397,6 +397,8 @@ button-back = Back
 button-confirm-discard = Discard
 button-back-to-editor = Back to editor
 button-save-anyway = Save anyway
+button-save-as-xlsx = Save all sheets as .xlsx
+button-save-first-sheet = Save first sheet as { $format }
 button-cancel = Cancel
 button-save-as = Save as new file
 button-overwrite = Overwrite

@@ -98,7 +98,7 @@ google-api-error = Google-API-Fehler ({ $status }): { $body }
 upload-no-url = Es wurde keine Upload-URL zurückgegeben
 google-client-missing = Die OAuth-Clienteinstellungen wurden nicht gefunden. Legen Sie die JSON-Datei eines in Google Cloud erstellten Clients vom Typ „Desktop-App“ unter { $path } ab (siehe BUILDING.md).
 google-client-not-desktop = { $path } ist keine Clientkonfiguration für eine „Desktop-App“
-multiple-sheets = Es gibt { $count } Tabellenblätter. Nur das erste Blatt, „{ $first }“, wird in der Datei gespeichert.
+multiple-sheets = Es gibt { $count } Tabellenblätter. { $format } kann nur das erste Blatt, „{ $first }“, enthalten. Um alle Blätter zu behalten, speichern Sie sie als neue .xlsx-Datei im selben Ordner (die Originaldatei bleibt unverändert).
 google-sheets-check-failed = Die Anzahl der Tabellenblätter konnte nicht geprüft werden (stellen Sie sicher, dass die Sheets API in Google Cloud aktiviert ist): { $error }
 
 ## Microsoft 365
@@ -311,6 +311,8 @@ button-back = Zurück
 button-confirm-discard = Verwerfen
 button-back-to-editor = Zum Editor
 button-save-anyway = Trotzdem speichern
+button-save-as-xlsx = Alle Blätter als .xlsx speichern
+button-save-first-sheet = Erstes Blatt als { $format } speichern
 button-cancel = Abbrechen
 button-save-as = Als neue Datei
 button-overwrite = Ersetzen

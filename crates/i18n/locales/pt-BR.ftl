@@ -98,7 +98,7 @@ google-api-error = Erro da API do Google ({ $status }): { $body }
 upload-no-url = Nenhuma URL de upload foi retornada
 google-client-missing = Configurações do cliente OAuth não encontradas. Coloque o JSON de um cliente do tipo “App para computador” criado no Google Cloud em { $path } (consulte BUILDING.md).
 google-client-not-desktop = { $path } não é a configuração de um cliente do tipo “App para computador”
-multiple-sheets = Há { $count } planilhas. Somente a primeira, “{ $first }”, é salva no arquivo.
+multiple-sheets = Há { $count } planilhas. O { $format } só pode conter a primeira, “{ $first }”. Para manter todas as planilhas, salve-as como um novo arquivo .xlsx na mesma pasta (o arquivo original não é alterado).
 google-sheets-check-failed = Não foi possível verificar o número de planilhas (confirme se a API Sheets está ativada no Google Cloud): { $error }
 
 ## Microsoft 365
@@ -311,6 +311,8 @@ button-back = Voltar
 button-confirm-discard = Descartar
 button-back-to-editor = Voltar ao editor
 button-save-anyway = Salvar mesmo assim
+button-save-as-xlsx = Salvar todas as planilhas como .xlsx
+button-save-first-sheet = Salvar a primeira planilha como { $format }
 button-cancel = Cancelar
 button-save-as = Salvar como novo
 button-overwrite = Substituir

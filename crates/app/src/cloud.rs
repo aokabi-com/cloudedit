@@ -11,7 +11,7 @@ use cloudedit_core::secret::SecretStore;
 use cloudedit_core::{
     APP_NAME,
     format::FormatProfile,
-    provider::{CloudProvider, ProviderId, RemoteDoc},
+    provider::{CloudProvider, ProviderId, RemoteDoc, SaveChecks},
 };
 use cloudedit_i18n::{err, t, tr_all};
 use cloudedit_oauth::Authenticator;
@@ -92,10 +92,21 @@ impl CloudProvider for Cloud {
         }
     }
 
-    async fn fetch_warnings(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> Vec<String> {
+    async fn save_checks(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> SaveChecks {
         match self {
-            Self::Google(c) => c.fetch_warnings(doc, profile).await,
-            Self::Microsoft(c) => c.fetch_warnings(doc, profile).await,
+            Self::Google(c) => c.save_checks(doc, profile).await,
+            Self::Microsoft(c) => c.save_checks(doc, profile).await,
+        }
+    }
+
+    async fn fetch_workbook(
+        &self,
+        doc: &RemoteDoc,
+        profile: &dyn FormatProfile,
+    ) -> Result<Vec<u8>> {
+        match self {
+            Self::Google(c) => c.fetch_workbook(doc, profile).await,
+            Self::Microsoft(c) => c.fetch_workbook(doc, profile).await,
         }
     }
 

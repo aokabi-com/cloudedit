@@ -98,7 +98,7 @@ google-api-error = Error de la API de Google ({ $status }): { $body }
 upload-no-url = No se devolvió ninguna URL de subida
 google-client-missing = No se encontró la configuración del cliente de OAuth. Coloca el JSON de un cliente de tipo “Aplicación de escritorio” creado en Google Cloud en { $path } (consulta BUILDING.md).
 google-client-not-desktop = { $path } no es la configuración de un cliente de tipo “Aplicación de escritorio”
-multiple-sheets = Hay { $count } hojas. Solo se guarda en el archivo la primera, “{ $first }”.
+multiple-sheets = Hay { $count } hojas. { $format } solo puede contener la primera, “{ $first }”. Para conservar todas las hojas, guárdelas como un nuevo archivo .xlsx en la misma carpeta (el archivo original no se modifica).
 google-sheets-check-failed = No se pudo comprobar el número de hojas (asegúrate de que la API de Sheets esté habilitada en Google Cloud): { $error }
 
 ## Microsoft 365
@@ -311,6 +311,8 @@ button-back = Atrás
 button-confirm-discard = Descartar
 button-back-to-editor = Volver al editor
 button-save-anyway = Guardar de todos modos
+button-save-as-xlsx = Guardar todas las hojas como .xlsx
+button-save-first-sheet = Guardar la primera hoja como { $format }
 button-cancel = Cancelar
 button-save-as = Guardar como
 button-overwrite = Sobrescribir

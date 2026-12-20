@@ -15,7 +15,7 @@ use std::{fmt, sync::Arc};
 use anyhow::{Context, Result, bail};
 use cloudedit_core::{
     format::{Family, FormatProfile, converted_extension, sheet_names},
-    provider::{CloudProvider, Locked, RemoteDoc},
+    provider::{CloudProvider, Locked, RemoteDoc, SaveChecks},
     secret::SecretStore,
 };
 use cloudedit_i18n::{err, t};
@@ -374,30 +374,46 @@ impl CloudProvider for OneDrive {
         Ok(bytes.to_vec())
     }
 
-    async fn fetch_warnings(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> Vec<String> {
+    async fn save_checks(&self, doc: &RemoteDoc, profile: &dyn FormatProfile) -> SaveChecks {
         if let Some(folder) = &doc.folder {
             // 元のファイルを開き直してもう一度変換すると、コピーが増える。
             return match self.converted_copies(folder, profile).await {
-                Ok(copies) if copies.len() > 1 => vec![t!(
-                    "microsoft-multiple-copies",
-                    count = copies.len(),
-                    name = doc.name.as_str()
-                )],
-                _ => Vec::new(),
+                Ok(copies) if copies.len() > 1 => SaveChecks {
+                    warnings: vec![t!(
+                        "microsoft-multiple-copies",
+                        count = copies.len(),
+                        name = doc.name.as_str()
+                    )],
+                    multiple_sheets: false,
+                },
+                _ => SaveChecks::default(),
             };
         }
         if profile.family() != Family::DelimitedText {
-            return Vec::new();
+            return SaveChecks::default();
         }
         // 取得できない・読めないときは、このあとの取得で同じエラーになって止まる。
         match self.fetch(doc, profile).await.and_then(|b| sheet_names(&b)) {
-            Ok(names) if names.len() > 1 => vec![t!(
-                "multiple-sheets",
-                count = names.len(),
-                first = names[0].as_str()
-            )],
-            _ => Vec::new(),
+            Ok(names) if names.len() > 1 => SaveChecks {
+                warnings: vec![t!(
+                    "multiple-sheets",
+                    count = names.len(),
+                    first = names[0].as_str(),
+                    format = profile.name()
+                )],
+                multiple_sheets: true,
+            },
+            _ => SaveChecks::default(),
         }
+    }
+
+    /// CSV / TSV は xlsx に変換して置いてあるので、そのまま取得すれば全シートが入っている。
+    async fn fetch_workbook(
+        &self,
+        doc: &RemoteDoc,
+        profile: &dyn FormatProfile,
+    ) -> Result<Vec<u8>> {
+        self.fetch(doc, profile).await
     }
 
     /// Office for the web は、開いている間ファイルをロックし、編集を約 35 秒遅れてファイルに反映する

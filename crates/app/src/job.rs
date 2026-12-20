@@ -47,6 +47,8 @@ pub enum Action {
     Back,
     Overwrite,
     SaveAs,
+    /// シートが複数ある CSV / TSV を、全シートを含む xlsx で別名保存する。
+    SaveAsWorkbook,
     Retry,
     Dismiss,
     /// もう一方のサービスで開き直す。
@@ -596,32 +598,60 @@ impl Job {
             return Ok(Some(Outcome::Unchanged { cleanup }));
         }
 
-        let warnings = self.cloud().fetch_warnings(doc, profile).await;
-        if !warnings.is_empty() {
+        let checks = self.cloud().save_checks(doc, profile).await;
+        let mut as_workbook = false;
+        if !checks.warnings.is_empty() {
+            let mut buttons = vec![(t!("button-back-to-editor"), Action::Back, false)];
+            if checks.multiple_sheets {
+                buttons.push((t!("button-save-as-xlsx"), Action::SaveAsWorkbook, false));
+                buttons.push((
+                    t!("button-save-first-sheet", format = profile.name()),
+                    Action::Proceed,
+                    true,
+                ));
+            } else {
+                buttons.push((t!("button-save-anyway"), Action::Proceed, true));
+            }
             self.show(View {
                 status: t!("status-check-before-save"),
-                detail: warnings.join("\n"),
+                detail: checks.warnings.join("\n"),
                 detail_kind: DetailKind::Warning,
-                buttons: vec![
-                    (t!("button-back-to-editor"), Action::Back, false),
-                    (t!("button-save-anyway"), Action::Proceed, true),
-                ],
+                buttons,
                 ..self.editing_view()
             });
-            if self.wait(&[Action::Proceed, Action::Back]).await == Action::Back {
-                return Ok(None);
+            match self
+                .wait(&[Action::Proceed, Action::SaveAsWorkbook, Action::Back])
+                .await
+            {
+                Action::Back => return Ok(None),
+                Action::SaveAsWorkbook => as_workbook = true,
+                _ => {}
             }
         }
 
         self.busy(&t!("status-downloading"));
-        let fetched = self.cloud().fetch(doc, profile).await?;
-        let bytes = profile.post_fetch(fetched, &session.meta)?;
+        let bytes = if as_workbook {
+            let fetched = self.cloud().fetch_workbook(doc, profile).await?;
+            // 全シートを含む xlsx として読めなければ書き出さない。
+            format::sheet_names(&fetched)?;
+            fetched
+        } else {
+            let fetched = self.cloud().fetch(doc, profile).await?;
+            profile.post_fetch(fetched, &session.meta)?
+        };
 
         // 別の形式で保存する場合は元のファイルに触れないので、保存先が既にあるかだけを見る。
-        let (target, conflict, status) = match profile.save_extension() {
+        let save_extension = if as_workbook {
+            Some("xlsx")
+        } else {
+            profile.save_extension()
+        };
+        let (target, conflict, status) = match save_extension {
             Some(ext) => {
                 // マクロのあるファイルは、クラウドがマクロ有効形式に変換することがある。
-                let converted = format::converted_extension(profile, &doc.name);
+                let converted = (!as_workbook)
+                    .then(|| format::converted_extension(profile, &doc.name))
+                    .flatten();
                 let target = path.with_extension(converted.as_deref().unwrap_or(ext));
                 let status = t!("status-target-exists", name = file_name(&target));
                 (target.clone(), target.exists(), status)

@@ -98,7 +98,7 @@ google-api-error = Google API 錯誤（{ $status }）：{ $body }
 upload-no-url = 未傳回上傳網址
 google-client-missing = 找不到 OAuth 用戶端設定。請將在 Google Cloud 建立的「電腦版應用程式」用戶端 JSON 放在 { $path }（請參閱 BUILDING.md）。
 google-client-not-desktop = { $path } 不是「電腦版應用程式」的用戶端設定
-multiple-sheets = 共有 { $count } 個工作表。只有第一個工作表「{ $first }」會儲存到檔案中。
+multiple-sheets = 共有 { $count } 個工作表。{ $format } 只能保存第一個工作表「{ $first }」。若要保留所有工作表，請在同一資料夾中另存為新的 .xlsx 檔案（原始檔案會保持不變）。
 google-sheets-check-failed = 無法確認工作表數量（請確認已在 Google Cloud 啟用 Sheets API）：{ $error }
 
 ## Microsoft 365
@@ -305,6 +305,8 @@ button-back = 返回
 button-confirm-discard = 捨棄
 button-back-to-editor = 返回編輯器
 button-save-anyway = 仍要儲存
+button-save-as-xlsx = 將所有工作表儲存為 .xlsx
+button-save-first-sheet = 將第一個工作表儲存為 { $format }
 button-cancel = 取消
 button-save-as = 另存新檔
 button-overwrite = 覆寫

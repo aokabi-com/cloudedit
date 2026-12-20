@@ -98,7 +98,7 @@ google-api-error = Erreur de l’API Google ({ $status }) : { $body }
 upload-no-url = Aucune URL d’envoi n’a été renvoyée
 google-client-missing = Paramètres du client OAuth introuvables. Placez le fichier JSON d’un client « Application de bureau » créé dans Google Cloud à l’emplacement { $path } (voir BUILDING.md).
 google-client-not-desktop = { $path } n’est pas la configuration d’un client « Application de bureau »
-multiple-sheets = Il y a { $count } feuilles. Seule la première, « { $first } », est enregistrée dans le fichier.
+multiple-sheets = Il y a { $count } feuilles. Le format { $format } ne peut contenir que la première, « { $first } ». Pour conserver toutes les feuilles, enregistrez-les dans un nouveau fichier .xlsx dans le même dossier (le fichier d’origine reste inchangé).
 google-sheets-check-failed = Impossible de vérifier le nombre de feuilles (assurez-vous que l’API Sheets est activée dans Google Cloud) : { $error }
 
 ## Microsoft 365
@@ -311,6 +311,8 @@ button-back = Retour
 button-confirm-discard = Abandonner
 button-back-to-editor = Revenir à l’éditeur
 button-save-anyway = Enregistrer quand même
+button-save-as-xlsx = Enregistrer toutes les feuilles en .xlsx
+button-save-first-sheet = Enregistrer la 1re feuille en { $format }
 button-cancel = Annuler
 button-save-as = Nouveau fichier
 button-overwrite = Remplacer
